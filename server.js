@@ -190,6 +190,7 @@ const server = http.createServer(async (req, res) => {
 
       if (
         Array.isArray(limiteInformado) ||
+        (limiteInformado !== undefined && String(limiteInformado).trim() === '') ||
         !Number.isSafeInteger(limite) ||
         limite < 0
       ) {
@@ -272,7 +273,7 @@ const server = http.createServer(async (req, res) => {
         const categoria = produto.categoria || 'Sem categoria';
         categorias[categoria] = (categorias[categoria] || 0) + 1;
         return categorias;
-      }, {});
+      }, Object.create(null));
 
       return sendJson(res, 200, {
         produtosCadastrados: produtos.length,
