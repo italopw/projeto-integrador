@@ -1,0 +1,10 @@
+{
+  "name": "projeto-integrador-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API REST do Projeto Integrador",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
