@@ -90,7 +90,14 @@ const server = http.createServer(async (req, res) => {
         mensagem: 'API REST - Sistema de Controle de Estoque (Projeto Integrador) está online!',
         rotas: {
           fornecedores: ['GET /fornecedores', 'POST /fornecedores', 'PUT /fornecedores/:id', 'DELETE /fornecedores/:id'],
-          produtos: ['GET /produtos', 'POST /produtos', 'PUT /produtos/:id', 'DELETE /produtos/:id'],
+          produtos: [
+            'GET /produtos',
+            'GET /produtos/baixo-estoque?limite=10',
+            'POST /produtos',
+            'PUT /produtos/:id',
+            'DELETE /produtos/:id'
+          ],
+          relatorios: ['GET /relatorios/resumo-estoque'],
           associacoes: [
             'GET /produtos/:id/fornecedores',
             'GET /fornecedores/:id/produtos',
@@ -177,6 +184,26 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, produtos);
     }
 
+    if (path === '/produtos/baixo-estoque' && method === 'GET') {
+      const limiteInformado = parsedUrl.query.limite;
+      const limite = limiteInformado === undefined ? 10 : Number(limiteInformado);
+
+      if (
+        Array.isArray(limiteInformado) ||
+        !Number.isSafeInteger(limite) ||
+        limite < 0
+      ) {
+        return sendJson(res, 400, { erro: 'O parâmetro limite deve ser um inteiro não negativo.' });
+      }
+
+      const produtosBaixoEstoque = produtos.filter(produto => Number(produto.quantidade) <= limite);
+      return sendJson(res, 200, {
+        limite,
+        total: produtosBaixoEstoque.length,
+        produtos: produtosBaixoEstoque
+      });
+    }
+
     if (path === '/produtos' && method === 'POST') {
       const body = await parseBody(req);
       const { nome, codigoBarras, descricao, quantidade, categoria, validade } = body;
@@ -233,6 +260,26 @@ const server = http.createServer(async (req, res) => {
         produtos.splice(index, 1);
         return sendJson(res, 200, { mensagem: 'Produto removido com sucesso!' });
       }
+    }
+
+    if (path === '/relatorios/resumo-estoque' && method === 'GET') {
+      const unidadesEmEstoque = produtos.reduce((total, produto) => {
+        const quantidade = Number(produto.quantidade);
+        return total + (Number.isFinite(quantidade) ? quantidade : 0);
+      }, 0);
+
+      const produtosPorCategoria = produtos.reduce((categorias, produto) => {
+        const categoria = produto.categoria || 'Sem categoria';
+        categorias[categoria] = (categorias[categoria] || 0) + 1;
+        return categorias;
+      }, {});
+
+      return sendJson(res, 200, {
+        produtosCadastrados: produtos.length,
+        fornecedoresCadastrados: fornecedores.length,
+        unidadesEmEstoque,
+        produtosPorCategoria
+      });
     }
 
     // ------------------------------------------------------------------------
