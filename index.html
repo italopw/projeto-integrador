@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estoque PRO - Projeto Integrador</title>
+  <!-- Tailwind CSS via CDN para funcionamento imediato no GitHub Pages -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Transições suaves para abas e alertas */
+    .fade-in {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 font-sans antialiased flex flex-col">
+
+  <!-- Barra de Navegação Superior -->
+  <header class="bg-blue-900 text-white shadow-md sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center py-3 sm:py-0 sm:h-16 gap-3">
+        <div class="flex items-center gap-2 font-bold text-xl tracking-tight">
+          <svg class="w-6 h-6 text-blue-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+          </svg>
+          <span>Estoque PRO</span>
+        </div>
+
+        <nav class="flex flex-wrap gap-2" aria-label="Navegação principal">
+          <button id="tab-fornecedores" onclick="switchTab('fornecedores')"
+            class="px-3 py-2 rounded-md text-sm font-medium transition-colors bg-blue-700 text-white">
+            Fornecedores
+          </button>
+          <button id="tab-produtos" onclick="switchTab('produtos')"
+            class="px-3 py-2 rounded-md text-sm font-medium transition-colors text-blue-200 hover:bg-blue-800 hover:text-white">
+            Produtos
+          </button>
+          <button id="tab-associacao" onclick="switchTab('associacao')"
+            class="px-3 py-2 rounded-md text-sm font-medium transition-colors text-blue-200 hover:bg-blue-800 hover:text-white">
+            Associação
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-5xl w-full mx-auto py-8 px-4 sm:px-6 lg:px-8">
+
+    <!-- ========================================================= -->
+    <!-- FEATURE 1: CADASTRO DE FORNECEDOR                         -->
+    <!-- ========================================================= -->
+    <section id="section-fornecedores" class="fade-in space-y-6">
+      <div class="bg-white shadow-sm rounded-xl border border-slate-200 overflow-hidden">
+        <!-- Cabeçalho conforme Protótipo Descritivo -->
+        <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
+          <h1 class="text-lg font-bold text-slate-800">Cadastro de Fornecedor</h1>
+          <button type="button" onclick="resetFornecedorForm()" class="text-sm text-slate-500 hover:text-slate-800 px-2 py-1 rounded hover:bg-slate-200 transition-colors">
+            Limpar / Voltar
+          </button>
+        </div>
+
+        <div class="p-6">
+          <!-- Mensagem de feedback global (Sucesso ou CNPJ duplicado) -->
+          <div id="fornecedor-alert" class="hidden p-4 mb-6 rounded-lg text-sm font-medium border"></div>
+
+          <form id="form-fornecedor" novalidate class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Nome da Empresa -->
+              <div>
+                <label for="forn-nome" class="block text-sm font-medium text-slate-700 mb-1">
+                  Nome da Empresa <span class="text-red-500">*</span>
+                </label>
+                <input type="text" id="forn-nome" placeholder="Insira o nome da empresa"
+                  class="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <p id="err-forn-nome" class="hidden text-xs text-red-600 mt-1"></p>
+              </div>
+
+              <!-- CNPJ -->
+              <div>
+                <label for="forn-cnpj" class="block text-sm font-medium text-slate-700 mb-1">
+                  CNPJ <span class="text-red-500">*</span>
+                </label>
+                <input type="text" id="forn-cnpj" maxlength="18" placeholder="00.000.000/0000-00"
+                  class="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <p id="err-forn-cnpj" class="hidden text-xs text-red-600 mt-1"></p>
+              </div>
+
+              <!-- Endereço -->
+              <div class="md:col-span-2">
+                <label for="forn-endereco" class="block text-sm font-medium text-slate-700 mb-1">
+                  Endereço <span class="text-red-500">*</span>
+                </label>
+                <textarea id="forn-endereco" rows="2" placeholder="Insira o endereço completo da empresa"
+                  class="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                <p id="err-forn-endereco" class="hidden text-xs text-red-600 mt-1"></p>
+              </div>
+
+              <!-- Telefone -->
+              <div>
+                <label for="forn-telefone" class="block text-sm font-medium text-slate-700 mb-1">
+                  Telefone <span class="text-red-500">*</span>
+                </label>
+                <input type="text" id="forn-telefone" maxlength="15" placeholder="(00) 0000-0000"
+                  class="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <p id="err-forn-telefone" class="hidden text-xs text-red-600 mt-1"></p>
+              </div>
+
+              <!-- E-mail -->
+              <div>
+                <label for="forn-email" class="block text-sm font-medium text-slate-700 mb-1">
+                  E-mail <span class="text-red-500">*</span>
+                </label>
+                <input type="email" id="forn-email" placeholder="exemplo@fornecedor.com"
+                  class="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <p id="err-forn-email" class="hidden text-xs text-red-600 mt-1"></p>
+              </div>
+
+              <!-- Contato Principal -->
+              <div class="md:col-span-2">
+                <label for="forn-contato" class="block text-sm font-medium text-slate-700 mb-1">
+                  Contato Principal <span class="text-red-500">*</span>
+                </label>
+                <input type="text" id="forn-contato" placeholder="Nome do contato principal"
+                  class="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <p id="err-forn-contato" class="hidden text-xs text-red-600 mt-1"></p>
+              </div>
+            </div>
+
+            <div class="pt-4 flex justify-end">
+              <button type="submit"
+                class="bg-blue-700 text-white px-6 py-2.5 rounded-lg hover:bg-blue-800 transition-colors shadow-sm font-medium">
+                Cadastrar
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Listagem de Fornecedores Cadastrados (CRUD) -->
+      <div class="bg-white shadow-sm rounded-xl border border-slate-200 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
+          <h2 class="text-base font-semibold text-slate-800">Fornecedores Cadastrados</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <th class="py-3 px-4 font-medium">Empresa</th>
+                <th class="py-3 px-4 font-medium">CNPJ</th>
+                <th class="py-3 px-4 font-medium">Contato</th>
+                <th class="py-3 px-4 font-medium">E-mail / Telefone</th>
+                <th class="py-3 px-4 font-medium text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="lista-fornecedores" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- FEATURE 2: CADASTRO DE PRODUTOS                           -->
+    <!-- ========================================================= -->
+    <section id="section-produtos" class="hidden fade-in space-y-6">
+      <div class="bg-white shadow-sm rounded-xl border border-slate-200 overflow-hidden">
+        <!-- Cabeçalho conforme Protótipo Descritivo -->
+        <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
+          <h1 class="text-lg font-bold text-slate-800">Cadastro de Produto</h1>
+          <button type="button" onclick="resetProdutoForm()" class="text-sm text-slate-500 hover:text-slate-800 px-2 py-1 rounded hover:bg-slate-200 transition-colors">
+            Limpar / Voltar
+          </button>
+        </div>
+
+        <div class="p-6">
+          <!-- Mensagem de feedback global -->
+          <div id="produto-alert" class="hidden p-4 mb-6 rounded-lg text-sm font-medium border"></div>
+
+          <form id="form-produto" novalidate class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Nome do Produto -->
+              <div class="md:col-span-2">
+                <label for="prod-nome" class="block text-sm font-medium text-slate-700 mb-1">
+                  Nome do Produto <span class="text-red-500">*</span>
+                </label>
+                <input type="text" id="prod-nome" placeholder="Insira o nome do produto"
+                  class="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <p id="err-prod-nome" class="hidden text-xs text-red-600 mt-1"></p>
+              </div>
+
+              <!-- Código de Barras -->
+              <div>
+                <label for="prod-codigo" class="block text-sm font-medium text-slate-700 mb-1">
+                  Código de Barras
+                </label>
+                <input type="text" inputmode="numeric" id="prod-codigo" placeholder="Insira o código de barras"
+                  class="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <p id="err-prod-codigo" class="hidden text-xs text-red-600 mt-1"></p>
+              </div>
+
+              <!-- Categoria -->
+              <div>
+                <label for="prod-categoria" class="block text-sm font-medium text-slate-700 mb-1">
+                  Categoria <span class="text-red-500">*</span>
+                </label>
+                <select id="prod-categoria"
+                  class="w-full p-2.5 border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="">Selecione uma categoria</option>
+                  <option value="Eletrônicos">Eletrônicos</option>
+                  <option value="Alimentos">Alimentos</option>
+                  <option value="Vestuário">Vestuário</option>
+                  <option value="Outro">Outro</option>
+                </select>
+                <p id="err-prod-categoria" class="hidden text-xs text-red-600 mt-1"></p>
+              </div>
+
+              <!-- Campo extra quando "Outro" é selecionado -->
+              <div id="wrap-outra-categoria" class="hidden md:col-span-2">
+                <label for="prod-outra-categoria" class="block text-sm font-medium text-slate-700 mb-1">
+                  Especifique a Categoria <span class="text-red-500">*</span>
+                </label>
+                <input type="text" id="prod-outra-categoria" placeholder="Digite o nome da nova categoria"
+                  class="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <p id="err-prod-outra-categoria" class="hidden text-xs text-red-600 mt-1"></p>
+              </div>
+
+              <!-- Descrição -->
+              <div class="md:col-span-2">
+                <label for="prod-descricao" class="block text-sm font-medium text-slate-700 mb-1">
+                  Descrição <span class="text-red-500">*</span>
+                </label>
+                <textarea id="prod-descricao" rows="3" placeholder="Descreva brevemente o produto"
+                  class="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                <p id="err-prod-descricao" class="hidden text-xs text-red-600 mt-1"></p>
+              </div>
+
+              <!-- Quantidade em Estoque -->
+              <div>
+                <label for="prod-quantidade" class="block text-sm font-medium text-slate-700 mb-1">
+                  Quantidade em Estoque
+                </label>
+                <input type="number" min="0" id="prod-quantidade" placeholder="Quantidade disponível"
+                  class="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <p id="err-prod-quantidade" class="hidden text-xs text-red-600 mt-1"></p>
+              </div>
+
+              <!-- Data de Validade -->
+              <div>
+                <label for="prod-validade" class="block text-sm font-medium text-slate-700 mb-1">
+                  Data de Validade (se aplicável)
+                </label>
+                <input type="date" id="prod-validade"
+                  class="w-full p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+              </div>
+
+              <!-- Imagem do Produto -->
+              <div class="md:col-span-2">
+                <label for="prod-imagem" class="block text-sm font-medium text-slate-700 mb-1">
+                  Imagem do Produto (se aplicável)
+                </label>
+                <input type="file" id="prod-imagem" accept="image/*"
+                  class="w-full p-2 border border-slate-300 rounded-lg bg-slate-50 file:mr-4 file:py-1.5 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+              </div>
+            </div>
+
+            <div class="pt-4 flex justify-end">
+              <button type="submit"
+                class="bg-blue-700 text-white px-6 py-2.5 rounded-lg hover:bg-blue-800 transition-colors shadow-sm font-medium">
+                Cadastrar
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Listagem de Produtos Cadastrados (CRUD) -->
+      <div class="bg-white shadow-sm rounded-xl border border-slate-200 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
+          <h2 class="text-base font-semibold text-slate-800">Produtos em Estoque</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <th class="py-3 px-4 font-medium">Produto</th>
+                <th class="py-3 px-4 font-medium">Cód. Barras</th>
+                <th class="py-3 px-4 font-medium">Categoria</th>
+                <th class="py-3 px-4 font-medium">Estoque</th>
+                <th class="py-3 px-4 font-medium text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="lista-produtos" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- FEATURE 3: ASSOCIAÇÃO DE FORNECEDOR A PRODUTO             -->
+    <!-- ========================================================= -->
+    <section id="section-associacao" class="hidden fade-in">
+      <div class="bg-white shadow-sm rounded-xl border border-slate-200 overflow-hidden">
+        <!-- Cabeçalho conforme Protótipo Descritivo -->
+        <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
+          <h1 class="text-lg font-bold text-slate-800">Associação de Fornecedor a Produto</h1>
+          <button type="button" onclick="switchTab('produtos')" class="text-sm text-slate-500 hover:text-slate-800 px-2 py-1 rounded hover:bg-slate-200 transition-colors">
+            Voltar
+          </button>
+        </div>
+
+        <div class="p-6">
+          <!-- Seletor de Produto -->
+          <div class="mb-6 pb-6 border-b border-slate-200">
+            <label for="assoc-select-produto" class="block text-sm font-medium text-slate-700 mb-2">
+              Selecione o produto para gerenciar fornecedores:
+            </label>
+            <select id="assoc-select-produto"
+              class="w-full md:w-2/3 p-2.5 border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="">Selecione um produto...</option>
+            </select>
+          </div>
+
+          <!-- Mensagem de feedback global -->
+          <div id="associacao-alert" class="hidden p-4 mb-6 rounded-lg text-sm font-medium border"></div>
+
+          <!-- Painel de Detalhes e Associação (exibido após selecionar um produto) -->
+          <div id="assoc-painel" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Detalhes do Produto (Somente Leitura) -->
+            <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+              <h2 class="font-semibold text-slate-800 mb-4 pb-2 border-b border-slate-200">Detalhes do Produto</h2>
+              <div class="space-y-3 text-sm">
+                <div>
+                  <label class="font-medium text-slate-600 block mb-1">Nome do Produto</label>
+                  <input type="text" id="det-nome" readonly
+                    class="w-full p-2 bg-slate-100 border border-slate-200 rounded-md text-slate-700 cursor-not-allowed">
+                </div>
+                <div>
+                  <label class="font-medium text-slate-600 block mb-1">Código de Barras</label>
+                  <input type="text" id="det-codigo" readonly
+                    class="w-full p-2 bg-slate-100 border border-slate-200 rounded-md text-slate-700 cursor-not-allowed">
+                </div>
+                <div>
+                  <label class="font-medium text-slate-600 block mb-1">Descrição</label>
+                  <textarea id="det-descricao" readonly rows="3"
+                    class="w-full p-2 bg-slate-100 border border-slate-200 rounded-md text-slate-700 resize-none cursor-not-allowed"></textarea>
+                </div>
+                <div>
+                  <label class="font-medium text-slate-600 block mb-1">Imagem do Produto</label>
+                  <div id="det-imagem-box" class="w-24 h-24 bg-slate-200 rounded-lg border border-slate-300 flex items-center justify-center overflow-hidden text-slate-400 text-xs text-center p-1">
+                    Sem imagem
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Associação e Lista de Fornecedores Associados -->
+            <div>
+              <h2 class="font-semibold text-slate-800 mb-4 pb-2 border-b border-slate-200">Associação de Fornecedor</h2>
+
+              <div class="flex flex-col sm:flex-row gap-2 mb-6">
+                <select id="assoc-select-fornecedor"
+                  class="flex-1 p-2.5 border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="">Selecione um fornecedor</option>
+                </select>
+                <button type="button" onclick="associarFornecedor()"
+                  class="bg-blue-700 text-white px-4 py-2.5 rounded-lg hover:bg-blue-800 transition-colors shadow-sm font-medium whitespace-nowrap">
+                  Associar Fornecedor
+                </button>
+              </div>
+
+              <h3 class="font-semibold text-slate-800 mb-3 text-sm">Fornecedores Associados</h3>
+              <ul id="lista-associados" class="border border-slate-200 rounded-lg divide-y divide-slate-200 bg-white"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    Projeto Integrador - Sistema de Controle de Estoque | Faculdade Gran
+  </footer>
+
+  <script>
+    // =========================================================================
+    // ESTADO DA APLICAÇÃO COM PERSISTÊNCIA EM LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY_FORN = 'estoque_pro_fornecedores_v1';
+    const STORAGE_KEY_PROD = 'estoque_pro_produtos_v1';
+
+    const defaultFornecedores = [
+      {
+        id: 1,
+        nome: 'Fornecedor Padrão LTDA',
+        cnpj: '11.111.111/0001-11',
+        endereco: 'Av. Central, 1000 - Centro',
+        telefone: '(11) 3333-4444',
+        email: 'contato@padrao.com',
+        contato: 'João Silva'
+      }
+    ];
+
+    const defaultProdutos = [
+      {
+        id: 1,
+        nome: 'Notebook Corporativo 15"',
+        codigoBarras: '123456789',
+        descricao: 'Notebook para uso empresarial com 16GB RAM e SSD 512GB.',
+        quantidade: 25,
+        categoria: 'Eletrônicos',
+        validade: '',
+        imagem: null,
+        fornecedoresIds: [1]
+      }
+    ];
+
+    let fornecedores = JSON.parse(localStorage.getItem(STORAGE_KEY_FORN)) || defaultFornecedores;
+    let produtos = JSON.parse(localStorage.getItem(STORAGE_KEY_PROD)) || defaultProdutos;
+    let imagemTempBase64 = null;
+
+    function salvarDados() {
+      try {
+        localStorage.setItem(STORAGE_KEY_FORN, JSON.stringify(fornecedores));
+        localStorage.setItem(STORAGE_KEY_PROD, JSON.stringify(produtos));
+      } catch (err) {
+        console.warn('Não foi possível salvar no localStorage:', err);
+      }
+    }
+
+    // =========================================================================
+    // NAVEGAÇÃO ENTRE ABAS
+    // =========================================================================
+    function switchTab(tab) {
+      const tabs = ['fornecedores', 'produtos', 'associacao'];
+      tabs.forEach(t => {
+        const section = document.getElementById(`section-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          section.classList.remove('hidden');
+          btn.className = 'px-3 py-2 rounded-md text-sm font-medium transition-colors bg-blue-700 text-white';
+        } else {
+          section.classList.add('hidden');
+          btn.className = 'px-3 py-2 rounded-md text-sm font-medium transition-colors text-blue-200 hover:bg-blue-800 hover:text-white';
+        }
+      });
+
+      if (tab === 'associacao') {
+        renderSelectsAssociacao();
+        renderDetalhesAssociacao();
+      }
+    }
+
+    // =========================================================================
+    // UTILITÁRIOS DE UI E MÁSCARAS
+    // =========================================================================
+    function showAlert(elementId, type, text) {
+      const el = document.getElementById(elementId);
+      el.textContent = text;
+      el.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-green-50', 'text-green-700', 'border-green-200');
+      if (type === 'error') {
+        el.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+      } else {
+        el.classList.add('bg-green-50', 'text-green-700', 'border-green-200');
+      }
+    }
+
+    function hideAlert(elementId) {
+      document.getElementById(elementId).classList.add('hidden');
+    }
+
+    function setFieldError(errId, message) {
+      const el = document.getElementById(errId);
+      if (message) {
+        el.textContent = message;
+        el.classList.remove('hidden');
+      } else {
+        el.textContent = '';
+        el.classList.add('hidden');
+      }
+    }
+
+    // Máscara de CNPJ: 00.000.000/0000-00
+    document.getElementById('forn-cnpj').addEventListener('input', (e) => {
+      let v = e.target.value.replace(/\D/g, '').slice(0, 14);
+      v = v.replace(/^(\d{2})(\d)/, '$1.$2');
+      v = v.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
+      v = v.replace(/\.(\d{3})(\d)/, '.$1/$2');
+      v = v.replace(/(\d{4})(\d)/, '$1-$2');
+      e.target.value = v;
+    });
+
+    // Máscara de Telefone: (00) 0000-0000 ou (00) 00000-0000
+    document.getElementById('forn-telefone').addEventListener('input', (e) => {
+      let v = e.target.value.replace(/\D/g, '').slice(0, 11);
+      v = v.replace(/^(\d{2})(\d)/g, '($1) $2');
+      if (v.length > 13) {
+        v = v.replace(/(\d{5})(\d)/, '$1-$2');
+      } else {
+        v = v.replace(/(\d{4})(\d)/, '$1-$2');
+      }
+      e.target.value = v;
+    });
+
+    // Código de barras apenas números
+    document.getElementById('prod-codigo').addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/\D/g, '');
+    });
+
+    // Mostrar campo "Outra categoria" se selecionar "Outro"
+    document.getElementById('prod-categoria').addEventListener('change', (e) => {
+      const wrap = document.getElementById('wrap-outra-categoria');
+      if (e.target.value === 'Outro') {
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+        document.getElementById('prod-outra-categoria').value = '';
+        setFieldError('err-prod-outra-categoria', '');
+      }
+    });
+
+    // Leitura da imagem do produto para miniatura
+    document.getElementById('prod-imagem').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) {
+        imagemTempBase64 = null;
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => { imagemTempBase64 = reader.result; };
+      reader.readAsDataURL(file);
+    });
+
+    // =========================================================================
+    // FEATURE 1: LÓGICA DE FORNECEDORES
+    // =========================================================================
+    function resetFornecedorForm() {
+      document.getElementById('form-fornecedor').reset();
+      hideAlert('fornecedor-alert');
+      ['err-forn-nome', 'err-forn-cnpj', 'err-forn-endereco', 'err-forn-telefone', 'err-forn-email', 'err-forn-contato']
+        .forEach(id => setFieldError(id, ''));
+    }
+
+    document.getElementById('form-fornecedor').addEventListener('submit', (e) => {
+      e.preventDefault();
+      hideAlert('fornecedor-alert');
+
+      const nome = document.getElementById('forn-nome').value.trim();
+      const cnpj = document.getElementById('forn-cnpj').value.trim();
+      const endereco = document.getElementById('forn-endereco').value.trim();
+      const telefone = document.getElementById('forn-telefone').value.trim();
+      const email = document.getElementById('forn-email').value.trim();
+      const contato = document.getElementById('forn-contato').value.trim();
+
+      // Cenário 3: Validação campo a campo
+      let valido = true;
+      setFieldError('err-forn-nome', nome ? '' : 'O nome da empresa é obrigatório.');
+      if (!nome) valido = false;
+
+      const cnpjDigitos = cnpj.replace(/\D/g, '');
+      if (!cnpj) {
+        setFieldError('err-forn-cnpj', 'O CNPJ é obrigatório.');
+        valido = false;
+      } else if (cnpjDigitos.length !== 14) {
+        setFieldError('err-forn-cnpj', 'Informe um CNPJ válido com 14 dígitos.');
+        valido = false;
+      } else {
+        setFieldError('err-forn-cnpj', '');
+      }
+
+      setFieldError('err-forn-endereco', endereco ? '' : 'O endereço é obrigatório.');
+      if (!endereco) valido = false;
+
+      const telDigitos = telefone.replace(/\D/g, '');
+      if (!telefone) {
+        setFieldError('err-forn-telefone', 'O telefone é obrigatório.');
+        valido = false;
+      } else if (telDigitos.length < 10) {
+        setFieldError('err-forn-telefone', 'Informe um telefone válido com DDD.');
+        valido = false;
+      } else {
+        setFieldError('err-forn-telefone', '');
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!email) {
+        setFieldError('err-forn-email', 'O e-mail é obrigatório.');
+        valido = false;
+      } else if (!emailRegex.test(email)) {
+        setFieldError('err-forn-email', 'Informe um e-mail válido.');
+        valido = false;
+      } else {
+        setFieldError('err-forn-email', '');
+      }
+
+      setFieldError('err-forn-contato', contato ? '' : 'O contato principal é obrigatório.');
+      if (!contato) valido = false;
+
+      if (!valido) return;
+
+      // Cenário 2: CNPJ já existente
+      const cnpjExiste = fornecedores.some(f => f.cnpj.replace(/\D/g, '') === cnpjDigitos);
+      if (cnpjExiste) {
+        showAlert('fornecedor-alert', 'error', 'Fornecedor com esse CNPJ já está cadastrado!');
+        return;
+      }
+
+      // Cenário 1: Sucesso
+      fornecedores.push({
+        id: Date.now(),
+        nome,
+        cnpj,
+        endereco,
+        telefone,
+        email,
+        contato
+      });
+
+      salvarDados();
+      resetFornecedorForm();
+      showAlert('fornecedor-alert', 'success', 'Fornecedor cadastrado com sucesso!');
+      renderListaFornecedores();
+    });
+
+    function excluirFornecedor(id) {
+      fornecedores = fornecedores.filter(f => f.id !== id);
+      produtos = produtos.map(p => ({
+        ...p,
+        fornecedoresIds: p.fornecedoresIds.filter(fId => fId !== id)
+      }));
+      salvarDados();
+      renderListaFornecedores();
+    }
+
+    function renderListaFornecedores() {
+      const tbody = document.getElementById('lista-fornecedores');
+      if (fornecedores.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-500">Nenhum fornecedor cadastrado.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = fornecedores.map(f => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 font-medium text-slate-800">${escapeHtml(f.nome)}</td>
+          <td class="py-3 px-4 text-slate-600">${escapeHtml(f.cnpj)}</td>
+          <td class="py-3 px-4 text-slate-600">${escapeHtml(f.contato)}</td>
+          <td class="py-3 px-4 text-slate-600">${escapeHtml(f.email)}<br><span class="text-xs text-slate-400">${escapeHtml(f.telefone)}</span></td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="excluirFornecedor(${f.id})" class="text-red-600 hover:text-red-800 text-xs font-medium px-2.5 py-1 rounded hover:bg-red-50 transition-colors">
+              Excluir
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // FEATURE 2: LÓGICA DE PRODUTOS
+    // =========================================================================
+    function resetProdutoForm() {
+      document.getElementById('form-produto').reset();
+      document.getElementById('wrap-outra-categoria').classList.add('hidden');
+      imagemTempBase64 = null;
+      hideAlert('produto-alert');
+      ['err-prod-nome', 'err-prod-codigo', 'err-prod-categoria', 'err-prod-outra-categoria', 'err-prod-descricao', 'err-prod-quantidade']
+        .forEach(id => setFieldError(id, ''));
+    }
+
+    document.getElementById('form-produto').addEventListener('submit', (e) => {
+      e.preventDefault();
+      hideAlert('produto-alert');
+
+      const nome = document.getElementById('prod-nome').value.trim();
+      const codigoBarras = document.getElementById('prod-codigo').value.trim();
+      const categoriaSelect = document.getElementById('prod-categoria').value;
+      const outraCategoria = document.getElementById('prod-outra-categoria').value.trim();
+      const descricao = document.getElementById('prod-descricao').value.trim();
+      const quantidade = document.getElementById('prod-quantidade').value;
+      const validade = document.getElementById('prod-validade').value;
+
+      // Cenário 3: Validação campo a campo
+      let valido = true;
+
+      setFieldError('err-prod-nome', nome ? '' : 'O nome do produto é obrigatório.');
+      if (!nome) valido = false;
+
+      setFieldError('err-prod-categoria', categoriaSelect ? '' : 'Selecione uma categoria.');
+      if (!categoriaSelect) valido = false;
+
+      if (categoriaSelect === 'Outro' && !outraCategoria) {
+        setFieldError('err-prod-outra-categoria', 'Especifique o nome da categoria.');
+        valido = false;
+      } else {
+        setFieldError('err-prod-outra-categoria', '');
+      }
+
+      setFieldError('err-prod-descricao', descricao ? '' : 'A descrição é obrigatória.');
+      if (!descricao) valido = false;
+
+      if (quantidade !== '' && Number(quantidade) < 0) {
+        setFieldError('err-prod-quantidade', 'A quantidade não pode ser negativa.');
+        valido = false;
+      } else {
+        setFieldError('err-prod-quantidade', '');
+      }
+
+      if (!valido) return;
+
+      // Cenário 2: Código de barras já existente
+      if (codigoBarras) {
+        const codigoExiste = produtos.some(p => p.codigoBarras === codigoBarras);
+        if (codigoExiste) {
+          showAlert('produto-alert', 'error', 'Produto com este código de barras já está cadastrado!');
+          return;
+        }
+      }
+
+      // Cenário 1: Sucesso
+      const categoriaFinal = categoriaSelect === 'Outro' ? outraCategoria : categoriaSelect;
+
+      produtos.push({
+        id: Date.now(),
+        nome,
+        codigoBarras,
+        descricao,
+        quantidade: quantidade === '' ? 0 : Number(quantidade),
+        categoria: categoriaFinal,
+        validade,
+        imagem: imagemTempBase64,
+        fornecedoresIds: []
+      });
+
+      salvarDados();
+      resetProdutoForm();
+      showAlert('produto-alert', 'success', 'Produto cadastrado com sucesso!');
+      renderListaProdutos();
+    });
+
+    function excluirProduto(id) {
+      produtos = produtos.filter(p => p.id !== id);
+      salvarDados();
+      renderListaProdutos();
+    }
+
+    function renderListaProdutos() {
+      const tbody = document.getElementById('lista-produtos');
+      if (produtos.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-500">Nenhum produto cadastrado.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = produtos.map(p => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 font-medium text-slate-800">${escapeHtml(p.nome)}</td>
+          <td class="py-3 px-4 text-slate-600">${escapeHtml(p.codigoBarras || '-')}</td>
+          <td class="py-3 px-4 text-slate-600">${escapeHtml(p.categoria)}</td>
+          <td class="py-3 px-4 text-slate-600">${p.quantidade}</td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="excluirProduto(${p.id})" class="text-red-600 hover:text-red-800 text-xs font-medium px-2.5 py-1 rounded hover:bg-red-50 transition-colors">
+              Excluir
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // FEATURE 3: LÓGICA DE ASSOCIAÇÃO PRODUTO / FORNECEDOR
+    // =========================================================================
+    function renderSelectsAssociacao() {
+      const selProd = document.getElementById('assoc-select-produto');
+      const currentProdVal = selProd.value;
+
+      selProd.innerHTML = '<option value="">Selecione um produto...</option>' +
+        produtos.map(p => `<option value="${p.id}">${escapeHtml(p.nome)}${p.codigoBarras ? ` (Cód: ${escapeHtml(p.codigoBarras)})` : ''}</option>`).join('');
+
+      if (produtos.some(p => String(p.id) === currentProdVal)) {
+        selProd.value = currentProdVal;
+      }
+
+      const selForn = document.getElementById('assoc-select-fornecedor');
+      selForn.innerHTML = '<option value="">Selecione um fornecedor</option>' +
+        fornecedores.map(f => `<option value="${f.id}">${escapeHtml(f.nome)} - ${escapeHtml(f.cnpj)}</option>`).join('');
+    }
+
+    document.getElementById('assoc-select-produto').addEventListener('change', () => {
+      hideAlert('associacao-alert');
+      renderDetalhesAssociacao();
+    });
+
+    function renderDetalhesAssociacao() {
+      const prodId = Number(document.getElementById('assoc-select-produto').value);
+      const painel = document.getElementById('assoc-painel');
+      const produto = produtos.find(p => p.id === prodId);
+
+      if (!produto) {
+        painel.classList.add('hidden');
+        return;
+      }
+
+      painel.classList.remove('hidden');
+      document.getElementById('det-nome').value = produto.nome;
+      document.getElementById('det-codigo').value = produto.codigoBarras || 'Não informado';
+      document.getElementById('det-descricao').value = produto.descricao;
+
+      const imgBox = document.getElementById('det-imagem-box');
+      if (produto.imagem) {
+        imgBox.innerHTML = `<img src="${produto.imagem}" alt="Miniatura do produto" class="w-full h-full object-cover">`;
+      } else {
+        imgBox.innerHTML = '<span>Sem imagem</span>';
+      }
+
+      const listaEl = document.getElementById('lista-associados');
+      if (produto.fornecedoresIds.length === 0) {
+        listaEl.innerHTML = '<li class="p-4 text-sm text-slate-500 italic text-center">Nenhum fornecedor associado a este produto.</li>';
+      } else {
+        listaEl.innerHTML = produto.fornecedoresIds.map(fId => {
+          const forn = fornecedores.find(f => f.id === fId);
+          if (!forn) return '';
+          return `
+            <li class="flex justify-between items-center p-3">
+              <div class="text-sm">
+                <p class="font-medium text-slate-800">${escapeHtml(forn.nome)}</p>
+                <p class="text-slate-500 text-xs">${escapeHtml(forn.cnpj)}</p>
+              </div>
+              <button type="button" onclick="desassociarFornecedor(${produto.id}, ${forn.id})"
+                class="text-red-600 hover:text-red-800 hover:bg-red-50 px-3 py-1 rounded-md text-sm font-medium transition-colors">
+                Desassociar
+              </button>
+            </li>
+          `;
+        }).join('');
+      }
+    }
+
+    function associarFornecedor() {
+      const prodId = Number(document.getElementById('assoc-select-produto').value);
+      const fornId = Number(document.getElementById('assoc-select-fornecedor').value);
+      const produto = produtos.find(p => p.id === prodId);
+
+      if (!produto || !fornId) {
+        showAlert('associacao-alert', 'error', 'Selecione um fornecedor na lista antes de associar.');
+        return;
+      }
+
+      // Cenário 2: Fornecedor já associado
+      if (produto.fornecedoresIds.includes(fornId)) {
+        showAlert('associacao-alert', 'error', 'Fornecedor já está associado a este produto!');
+        return;
+      }
+
+      // Cenário 1: Sucesso
+      produto.fornecedoresIds.push(fornId);
+      salvarDados();
+      document.getElementById('assoc-select-fornecedor').value = '';
+      showAlert('associacao-alert', 'success', 'Fornecedor associado com sucesso ao produto!');
+      renderDetalhesAssociacao();
+    }
+
+    function desassociarFornecedor(prodId, fornId) {
+      const produto = produtos.find(p => p.id === prodId);
+      if (!produto) return;
+
+      // Cenário 3: Desassociando
+      produto.fornecedoresIds = produto.fornecedoresIds.filter(id => id !== fornId);
+      salvarDados();
+      showAlert('associacao-alert', 'success', 'Fornecedor desassociado com sucesso!');
+      renderDetalhesAssociacao();
+    }
+
+    // Proteção básica contra XSS ao renderizar textos digitados
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Inicialização
+    renderListaFornecedores();
+    renderListaProdutos();
+  </script>
+</body>
+</html>
